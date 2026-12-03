@@ -1,0 +1,161 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#ffffff, #191919);
+  --page: light-dark(#f9f9f9, #0b0b0b);
+  --ink: light-dark(#191919, #efefef);
+  --ink-2: light-dark(#666666, #9c9c9c);
+  --grid: light-dark(#e7e7e7, #303030);
+  --axis: light-dark(#c2c2c2, #474747);
+  --border: light-dark(rgba(11, 11, 11, 0.10), rgba(255, 255, 255, 0.10));
+  --series-1: light-dark(#257de0, #338ced);
+  --series-2: light-dark(#f47230, #e76624);
+  --div-neg: light-dark(#257de0, #338ced);
+  --div-mid: light-dark(#efefef, #383838);
+  --div-pos: light-dark(#ec4647, #eb6263);
+  --warning: #fbb315;
+  --warning-wash: light-dark(rgb(251 179 21 / 0.18), rgb(251 179 21 / 0.16));
+  --on-warning: #0b0b0b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  accent-color: var(--series-1);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+
+.viz-root {
+  max-inline-size: 1280px;
+  margin-inline: auto;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+h1 { font-size: 1.375rem; font-weight: 600; }
+.subtitle, .card-sub, .tile-meta, .conn { color: var(--ink-2); font-size: 0.875rem; }
+.subtitle { margin-block-start: 4px; }
+.conn { white-space: nowrap; }
+.conn[data-state="live"]::before { content: "● "; color: var(--series-1); }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.tile, .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.tile { padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile-label { font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.value { font-size: 1.75rem; font-weight: 600; }
+.hero { font-size: 1.75rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.state-icon {
+  inline-size: 22px; block-size: 22px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  font-size: 0.875rem; font-weight: 700;
+  border: 2px solid var(--ink-2);
+}
+.tile-motion[data-state="calibrating"] .state-icon { border-style: dotted; }
+.tile-motion[data-state="still"] .state-icon::after { content: ""; }
+.tile-motion[data-state="motion"] .state-icon {
+  background: var(--warning); border-color: var(--warning); color: var(--on-warning);
+}
+.tile-motion[data-state="motion"] .state-icon::after { content: "!"; }
+.tile-motion[data-state="motion"] { border-color: var(--warning); }
+
+.card { padding: 16px; display: grid; gap: 10px; align-content: start; min-inline-size: 0; }
+.card h2 { font-size: 1rem; font-weight: 600; }
+.card-head { display: grid; gap: 4px; align-content: start; }
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 16px;
+}
+/* Side-by-side chart cards share their head / plot / table-view rows, so the plots line
+   up even when only one card has a legend. */
+.grid-plots > .card { grid-row: span 3; grid-template-rows: subgrid; }
+
+.legend {
+  list-style: none; margin: 4px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 4px 16px;
+  font-size: 0.8125rem; color: var(--ink-2);
+}
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; inline-size: 16px; }
+.key-line { block-size: 2px; border-radius: 1px; }
+.key-s1 { background: var(--series-1); }
+.key-s2 { background: var(--series-2); }
+.key-dash { block-size: 0; border-block-start: 2px dashed var(--ink-2); }
+.key-wash { block-size: 12px; border-radius: 3px; background: var(--warning-wash); }
+
+.plot { position: relative; block-size: 220px; }
+.plot-motion { block-size: 200px; }
+.plot-wf { block-size: 300px; }
+.plot canvas { display: block; inline-size: 100%; block-size: 100%; border-radius: 4px; }
+.plot canvas:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+.scale { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--ink-2); margin-block-start: 4px; }
+.scale-bar {
+  inline-size: 160px; block-size: 10px; border-radius: 3px;
+  background: linear-gradient(to right, var(--div-neg), var(--div-mid), var(--div-pos));
+  background: linear-gradient(in oklab to right, var(--div-neg), var(--div-mid), var(--div-pos));
+}
+
+.tableview summary { cursor: pointer; color: var(--ink-2); font-size: 0.875rem; }
+.tableview[open] summary { margin-block-end: 8px; }
+.tableview { content-visibility: auto; contain-intrinsic-size: auto none auto 40px; }
+
+.table-wrapper {
+  overflow: auto;
+  max-block-size: min(320px, 60vh);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+table { border-collapse: separate; border-spacing: 0; inline-size: 100%; font-size: 0.875rem; }
+caption { text-align: start; padding: 8px 10px; color: var(--ink-2); font-size: 0.8125rem; }
+th, td { padding: 6px 10px; text-align: end; border-block-end: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: start; }
+thead th {
+  position: sticky; inset-block-start: 0; z-index: 1;
+  background: var(--surface); color: var(--ink-2); font-weight: 600;
+}
+td { font-variant-numeric: tabular-nums; }
+tbody th { font-weight: 400; }
+tbody tr:last-child > * { border-block-end: 0; }
+.badge-motion {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.badge-motion::before {
+  content: "!"; display: inline-grid; place-items: center;
+  inline-size: 16px; block-size: 16px; border-radius: 50%;
+  background: var(--warning); color: var(--on-warning); font-size: 0.6875rem; font-weight: 700;
+}
+
+.tooltip {
+  position: fixed; z-index: 10; pointer-events: none;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+  padding: 8px 10px; font-size: 0.8125rem; min-inline-size: 140px;
+  display: grid; gap: 4px;
+}
+.tooltip[hidden] { display: none; }
+.tt-title { color: var(--ink-2); }
+.tt-row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 8px; }
+.tt-key { inline-size: 14px; block-size: 2px; border-radius: 1px; }
+.tt-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tt-name { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto; }
+}
