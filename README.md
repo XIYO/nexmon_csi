@@ -1,3 +1,43 @@
+## 이 fork에 대해 (XIYO)
+
+원본 저장소는 [seemoo-lab/nexmon_csi](https://github.com/seemoo-lab/nexmon_csi)다. 이 fork는 개인 실험 기록이다.
+
+### 무엇을 했나
+
+- 라즈베리파이 4 + Raspberry Pi OS 커널 6.18.60에서 nexmon_csi가 동작하도록 했다.
+- 6.18용 brcmfmac nexmon 드라이버를 포팅했다 (https://github.com/XIYO/nexmon).
+- 드라이버와 CSI 펌웨어를 휘발성으로 로드하는 스크립트를 만들었다 (`utils/rpi-6.18`). `/lib/modules`와 `/lib/firmware`는 건드리지 않으며, 재부팅하거나 `restore.sh`를 실행하면 원래대로 돌아간다.
+- Wi-Fi CSI로 움직임을 감지하는 csi_motion을 만들었다 (`utils/csi_motion`). Python 표준 라이브러리만 사용하며 웹 대시보드를 제공한다.
+
+![csi_motion 대시보드](utils/csi_motion/dashboard.png)
+
+- 타일: 움직임 상태, 점수 비율, 초당 CSI 프레임 수, 분석 중인 스트림의 RSSI.
+- 움직임 점수(최근 60초): 정지 기준선 대비 비율과 임계값, 움직임 구간.
+- 서브캐리어 진폭: 최신 프레임과 10초 평균 (프레임 평균 대비 dB).
+- 서브캐리어 위상: 선형 성분을 제거한 최신 프레임.
+- 시간에 따른 진폭 편차: 10초 평균 대비 진폭 변화를 프레임별로 쌓은 히트맵.
+- 움직임 이벤트와 스트림: 감지된 이벤트 목록과 수신 스트림 표.
+
+### 빠른 시작
+
+- 펌웨어 빌드, 드라이버 로드, CSI 수집: [utils/rpi-6.18/README.md](utils/rpi-6.18/README.md)
+- 움직임 감지와 대시보드: [utils/csi_motion/README.md](utils/csi_motion/README.md)
+
+### 관련 저장소
+
+- 6.18용 nexmon brcmfmac 드라이버: https://github.com/XIYO/nexmon
+
+### 테스트 환경
+
+- Raspberry Pi 4 Model B
+- Debian 13 (Raspberry Pi OS), 커널 `6.18.60+rpt-rpi-v8`
+- 펌웨어 7.45.189 (bcm43455c0, nexmon_csi)
+
+upstream PR은 영어로 별도 브랜치(`feat/rpi4-kernel-6.18`)에 준비되어 있다.
+
+아래부터는 원본 README가 그대로 이어진다.
+
+---
 
 ![NexMon logo](https://github.com/seemoo-lab/nexmon/raw/master/gfx/nexmon.png)
 
