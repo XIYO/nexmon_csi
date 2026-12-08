@@ -104,3 +104,7 @@ sudo nexmon_csi/utils/csi_motion/csi_motion.py --iface wlan0   # see ../csi_moti
 - **예상 수신율.** 36/80에서 `-m <BSSID>`로 실행했을 때 펌웨어는 초당 약 35~40개의
   CSI 패킷을 보냈고, 3분 캡처 동안 누락은 없었다. 대부분은 주 20 MHz 대역의 레거시
   프레임이었다 (패킷 형식과 특이점은 ../csi_motion 참고).
+
+## 라이선스
+
+이 디렉터리의 스크립트와 Dockerfile는 [Apache License 2.0](LICENSE)을 따른다.

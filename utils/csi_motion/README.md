@@ -145,3 +145,7 @@ sudo ./csi_motion.py --iface wlan0 --record csi.pcap   # analyze and keep the pa
 | `--base-window` | 120 | 기준선 윈도, 초 |
 | `--ui-rate` | 20 | 대시보드로 보내는 초당 프레임 수 |
 | `--record FILE` | | CSI 패킷을 pcap 파일에도 기록 |
+
+## 라이선스
+
+이 디렉터리(`csi_motion.py`, `web/`)는 [Apache License 2.0](LICENSE)을 따른다.
