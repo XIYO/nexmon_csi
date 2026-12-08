@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Nexmon CSI motion</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="viz-root">
+  <header class="page-head">
+    <div>
+      <h1>Nexmon CSI motion</h1>
+      <p class="subtitle" id="subtitle">Waiting for CSI frames</p>
+    </div>
+    <p class="conn" id="conn" role="status">Connecting</p>
+  </header>
+
+  <section class="tiles" aria-label="Current status">
+    <article class="tile tile-motion" id="tile-motion" data-state="calibrating">
+      <h2 class="tile-label">Motion</h2>
+      <p class="hero"><span class="state-icon" aria-hidden="true"></span><span id="motion-text">Calibrating</span></p>
+      <p class="tile-meta" id="motion-meta">Keep still while the baseline is measured</p>
+    </article>
+    <article class="tile">
+      <h2 class="tile-label">Score ratio</h2>
+      <p class="value" id="ratio">–</p>
+      <p class="tile-meta" id="ratio-meta">Threshold –</p>
+    </article>
+    <article class="tile">
+      <h2 class="tile-label">CSI frames per second</h2>
+      <p class="value" id="pps">–</p>
+      <p class="tile-meta" id="pps-meta">–</p>
+    </article>
+    <article class="tile">
+      <h2 class="tile-label">RSSI</h2>
+      <p class="value" id="rssi">–</p>
+      <p class="tile-meta">dBm, analyzed stream</p>
+    </article>
+  </section>
+
+  <section class="card" aria-labelledby="h-motion">
+    <div class="card-head">
+      <h2 id="h-motion">Motion score, last 60 seconds</h2>
+      <p class="card-sub">Moving variance of the normalized amplitude as a multiple of the still baseline</p>
+      <ul class="legend">
+        <li><span class="key key-line key-s1"></span>Score ratio</li>
+        <li><span class="key key-dash"></span>Threshold</li>
+        <li><span class="key key-wash"></span>Motion detected</li>
+      </ul>
+    </div>
+    <div class="plot plot-motion"><canvas id="c-motion" tabindex="0" role="img" aria-label="Motion score ratio over the last 60 seconds. The values are in the table view below the chart."></canvas></div>
+    <details class="tableview" id="tv-motion">
+      <summary>Table view</summary>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-motion">
+        <table>
+          <caption id="cap-motion">Motion score ratio per second, newest first</caption>
+          <thead><tr><th scope="col">Time</th><th scope="col">Ratio</th><th scope="col">State</th></tr></thead>
+          <tbody id="tb-motion"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <div class="grid-2 grid-plots">
+    <section class="card" aria-labelledby="h-amp">
+      <div class="card-head">
+        <h2 id="h-amp">Subcarrier amplitude</h2>
+        <p class="card-sub">Per subcarrier index, in dB relative to the mean amplitude of each frame</p>
+        <ul class="legend">
+          <li><span class="key key-line key-s1"></span>Latest frame</li>
+          <li><span class="key key-line key-s2"></span>Mean, 10 s</li>
+        </ul>
+      </div>
+      <div class="plot"><canvas id="c-amp" tabindex="0" role="img" aria-label="Amplitude per subcarrier of the latest frame and its 10 second mean. The values are in the subcarrier table view."></canvas></div>
+      <details class="tableview" id="tv-sc">
+        <summary>Table view (all subcarriers)</summary>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-sc">
+          <table>
+            <caption id="cap-sc">Latest frame per subcarrier, updated every second</caption>
+            <thead><tr><th scope="col">Subcarrier</th><th scope="col">Latest (dB)</th><th scope="col">Mean (dB)</th><th scope="col">Deviation (dB)</th><th scope="col">Phase (rad)</th></tr></thead>
+            <tbody id="tb-sc"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section class="card" aria-labelledby="h-phase">
+      <div class="card-head">
+        <h2 id="h-phase">Subcarrier phase</h2>
+        <p class="card-sub">Per subcarrier index, in radians, with the linear fit (timing offset and common phase) removed</p>
+      </div>
+      <div class="plot"><canvas id="c-phase" tabindex="0" role="img" aria-label="Phase per subcarrier of the latest frame after removing the linear fit. The values are in the subcarrier table view."></canvas></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="h-wf">
+    <div class="card-head">
+      <h2 id="h-wf">Amplitude deviation over time</h2>
+      <p class="card-sub">Subcarrier index across, one frame per row with the newest at the top: amplitude minus the 10 s mean</p>
+      <div class="scale"><span class="scale-label" id="scale-min">−3 dB</span><span class="scale-bar" aria-hidden="true"></span><span class="scale-label" id="scale-max">+3 dB</span></div>
+    </div>
+    <div class="plot plot-wf"><canvas id="c-wf" tabindex="0" role="img" aria-label="Heatmap of the amplitude deviation per subcarrier for the most recent frames. Current values are in the subcarrier table view."></canvas></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card" aria-labelledby="h-events">
+      <h2 id="h-events">Motion events</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="h-events">
+        <table>
+          <thead><tr><th scope="col">Start</th><th scope="col">Duration</th><th scope="col">Peak ratio</th></tr></thead>
+          <tbody id="tb-events"><tr><td colspan="3">None yet</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-streams">
+      <h2 id="h-streams">Streams, last 10 seconds</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="h-streams">
+        <table>
+          <thead><tr><th scope="col">Stream</th><th scope="col">Transmitter</th><th scope="col">Frames/s</th></tr></thead>
+          <tbody id="tb-streams"><tr><td colspan="3">–</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="tooltip" id="tooltip" hidden></div>
+</body>
+</html>
